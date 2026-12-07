@@ -4,11 +4,38 @@ Aplicativo local para acompanhar o estoque do almoxarifado e estimar a reposiç�
 
 ## Como usar no Windows
 
-Para usar a versão distribuída, extraia o ZIP e dê dois cliques em `Estoque de Bebidas.exe`. O sistema abre no navegador padrão. Mantenha a janela do sistema aberta enquanto usa o app; fechar só a aba do navegador não encerra o servidor. Pressione `Ctrl+C` nessa janela para encerrar.
+Extraia `dist\EstoqueDeBebidas-Windows.zip` e dê dois cliques em `Estoque de Bebidas\Estoque de Bebidas.exe`. O sistema abre no navegador padrão em `http://127.0.0.1:5000`. Mantenha a janela do sistema aberta enquanto usa o app; fechar só a aba do navegador não encerra o servidor. Pressione `Ctrl+C` nessa janela para encerrar.
 
 Os dados da versão distribuída ficam em `%LOCALAPPDATA%\EstoqueDeBebidas\estoque.sqlite3` e continuam no mesmo lugar quando a pasta do programa é atualizada ou movida. No modo de desenvolvimento, o banco fica em `instance/estoque.sqlite3`.
 
 Para levar um banco existente a outro computador, encerre os dois apps antes da cópia. Copie o arquivo SQLite do computador de origem para o novo computador. Se o destino já tiver um banco, faça uma cópia de segurança dele antes de substituí-lo. Coloque o banco recebido em `%LOCALAPPDATA%\EstoqueDeBebidas\estoque.sqlite3` no destino.
+
+Para atualizar a versão, encerre o sistema, faça uma cópia de segurança do banco e extraia o novo ZIP para a pasta do programa. O banco permanece em `%LOCALAPPDATA%` e não é substituído ao atualizar ou mover a pasta do programa.
+
+## Como gerar o ZIP
+
+No Windows, crie o ambiente de build e instale as dependências:
+
+```cmd
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
+```
+
+Gere a pasta onedir e o ZIP com:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build_windows.ps1
+```
+
+O arquivo final fica em `dist\EstoqueDeBebidas-Windows.zip`. O ZIP contém a pasta completa do programa e o executável. Não inclui o banco local.
+
+Para validar o ZIP extraído no Windows, rode:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\validate_packaged_exe.ps1
+```
+
+Esse teste usa um banco temporário, tira o Python do `PATH` do executável e confere inicialização, CSS, cadastro, lançamentos, persistência após mover a pasta e mensagens de erro.
 
 ## Desenvolvimento e testes
 

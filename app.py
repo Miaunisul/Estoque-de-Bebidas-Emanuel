@@ -43,7 +43,10 @@ def create_app(test_config=None):
 
     @app.get("/movimentacoes")
     def movimentacoes():
-        data_referencia = data_form(request.args.get("data")) or date.today().isoformat()
+        if "data" in request.args:
+            data_referencia = data_form(request.args.get("data")) or date.today().isoformat()
+        else:
+            data_referencia = date.today().isoformat()
         return render_template(
             "movimentacoes.html",
             bebidas=listar_bebidas(),
