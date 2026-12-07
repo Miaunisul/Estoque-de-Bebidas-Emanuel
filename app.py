@@ -4,7 +4,15 @@ from datetime import date
 
 from flask import Flask, flash, redirect, render_template, request, url_for
 
-from database import get_db, init_db, listar_bebidas, obter_bebida
+from database import (
+    dia_fechado,
+    get_db,
+    init_db,
+    listar_bebidas,
+    listar_movimentacoes,
+    obter_bebida,
+    saldo_atual,
+)
 
 
 def create_app(test_config=None):
@@ -33,7 +41,80 @@ def create_app(test_config=None):
 
     @app.get("/movimentacoes")
     def movimentacoes():
-        return render_template("pagina.html", titulo="Movimentações")
+        data_referencia = data_form(request.args.get("data")) or date.today().isoformat()
+        return render_template(
+            "movimentacoes.html",
+            bebidas=listar_bebidas(),
+            movimentacoes=listar_movimentacoes(),
+            data_referencia=data_referencia,
+            data_fechada=dia_fechado(data_referencia),
+        )
+
+    @app.post("/movimentacoes")
+    def registrar_movimentacao():
+        bebida_id = inteiro_form("bebida_id", minimo=1, rotulo="Bebida")
+        tipo = request.form.get("tipo", "").strip()
+        data_movimento = data_form(request.form.get("data", ""))
+        quantidade = inteiro_form("quantidade", minimo=1, rotulo="Quantidade")
+        if tipo not in {"entrada", "retirada"}:
+            flash("Selecione entrada ou retirada.", "erro")
+        if (
+            bebida_id is not None
+            and quantidade is not None
+            and data_movimento is not None
+            and tipo in {"entrada", "retirada"}
+        ):
+            db = get_db()
+            try:
+                db.execute("BEGIN IMMEDIATE")
+                if db.execute(
+                    "SELECT 1 FROM fechamentos WHERE data = ?", (data_movimento,)
+                ).fetchone():
+                    db.rollback()
+                    flash("Reabra o dia antes de corrigir seus lançamentos.", "erro")
+                elif obter_bebida(bebida_id) is None:
+                    db.rollback()
+                    flash("Bebida não encontrada.", "erro")
+                elif tipo == "retirada" and saldo_atual(bebida_id) < quantidade:
+                    db.rollback()
+                    flash("A retirada deixaria o saldo negativo.", "erro")
+                else:
+                    db.execute(
+                        "INSERT INTO movimentacoes (bebida_id, tipo, data, quantidade) VALUES (?, ?, ?, ?)",
+                        (bebida_id, tipo, data_movimento, quantidade),
+                    )
+                    db.commit()
+                    flash("Movimentação registrada.", "sucesso")
+            except sqlite3.Error:
+                db.rollback()
+                raise
+        return redirect(url_for("movimentacoes", data=data_movimento or date.today().isoformat()))
+
+    @app.post("/dias/fechar")
+    def fechar_dia():
+        data_fechamento = data_form(request.form.get("data", ""))
+        if data_fechamento is None:
+            return redirect(url_for("movimentacoes", data=date.today().isoformat()))
+        db = get_db()
+        db.execute("BEGIN IMMEDIATE")
+        db.execute("INSERT OR IGNORE INTO fechamentos (data) VALUES (?)", (data_fechamento,))
+        db.commit()
+        flash("Dia fechado.", "sucesso")
+        return redirect(url_for("movimentacoes", data=data_fechamento))
+
+    @app.post("/dias/reabrir")
+    def reabrir_dia():
+        data_fechamento = data_form(request.form.get("data", ""))
+        if data_fechamento is None:
+            return redirect(url_for("movimentacoes", data=date.today().isoformat()))
+        db = get_db()
+        db.execute("BEGIN IMMEDIATE")
+        removido = db.execute(
+            "DELETE FROM fechamentos WHERE data = ?", (data_fechamento,)
+        ).rowcount
+        db.commit()
+        flash("Dia reaberto." if removido else "Esse dia já estava aberto.", "sucesso")
+        return redirect(url_for("movimentacoes", data=data_fechamento))
 
     @app.get("/bebidas")
     def bebidas():
@@ -97,6 +178,17 @@ def inteiro_form(campo, minimo, rotulo):
         flash(f"{rotulo}: o valor mínimo é {minimo}.", "erro")
         return None
     return numero
+
+
+def data_form(valor):
+    try:
+        data = date.fromisoformat(valor)
+        if data.isoformat() != valor:
+            raise ValueError
+        return data.isoformat()
+    except (TypeError, ValueError):
+        flash("Informe uma data válida.", "erro")
+        return None
 
 
 if __name__ == "__main__":

@@ -75,3 +75,38 @@ def obter_bebida(bebida_id):
         "SELECT id, nome, saldo_inicial, prazo_dias, cadastrada_em FROM bebidas WHERE id = ?",
         (bebida_id,),
     ).fetchone()
+
+
+def saldo_atual(bebida_id):
+    row = get_db().execute(
+        """
+        SELECT b.saldo_inicial + COALESCE(SUM(
+            CASE WHEN m.tipo = 'entrada' THEN m.quantidade ELSE -m.quantidade END
+        ), 0) AS saldo
+        FROM bebidas AS b
+        LEFT JOIN movimentacoes AS m ON m.bebida_id = b.id
+        WHERE b.id = ?
+        GROUP BY b.id
+        """,
+        (bebida_id,),
+    ).fetchone()
+    return None if row is None else row["saldo"]
+
+
+def listar_movimentacoes():
+    rows = get_db().execute(
+        """
+        SELECT m.id, m.bebida_id, b.nome AS bebida, m.tipo, m.data,
+               m.quantidade, m.criada_em
+        FROM movimentacoes AS m
+        JOIN bebidas AS b ON b.id = m.bebida_id
+        ORDER BY m.data DESC, m.id DESC
+        """
+    ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def dia_fechado(data):
+    return get_db().execute(
+        "SELECT 1 FROM fechamentos WHERE data = ?", (data,)
+    ).fetchone() is not None

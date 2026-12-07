@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Movimentações | Estoque de bebidas{% endblock %}
+{% block content %}
+<h1>Movimentações</h1>
+<form method="post" action="{{ url_for('registrar_movimentacao') }}">
+  <label>Bebida <select name="bebida_id" required>
+    <option value="">Selecione</option>
+    {% for bebida in bebidas %}<option value="{{ bebida.id }}">{{ bebida.nome }}</option>{% endfor %}
+  </select></label>
+  <label>Tipo <select name="tipo" required><option value="entrada">Entrada</option><option value="retirada">Retirada</option></select></label>
+  <label>Data <input name="data" type="date" value="{{ hoje }}" required></label>
+  <label>Quantidade <input name="quantidade" type="number" min="1" step="1" required></label>
+  <button type="submit">Registrar movimentação</button>
+</form>
+
+<section aria-labelledby="fechamento-titulo">
+  <h2 id="fechamento-titulo">Fechamento do dia</h2>
+  <form method="get" action="{{ url_for('movimentacoes') }}">
+    <label>Data <input name="data" type="date" value="{{ data_referencia }}" required></label>
+    <button type="submit">Consultar</button>
+  </form>
+  <p>{{ data_referencia }} — {{ "Fechado" if data_fechada else "Aberto" }}</p>
+  {% if data_fechada %}
+  <form method="post" action="{{ url_for('reabrir_dia') }}"><input type="hidden" name="data" value="{{ data_referencia }}"><button type="submit">Reabrir dia</button></form>
+  {% else %}
+  <form method="post" action="{{ url_for('fechar_dia') }}"><input type="hidden" name="data" value="{{ data_referencia }}"><button type="submit">Fechar dia</button></form>
+  {% endif %}
+</section>
+
+<h2>Histórico</h2>
+<table>
+  <thead><tr><th>Data</th><th>Bebida</th><th>Tipo</th><th>Quantidade</th></tr></thead>
+  <tbody>
+    {% for movimento in movimentacoes %}
+    <tr><td>{{ movimento.data }}</td><td>{{ movimento.bebida }}</td><td>{{ movimento.tipo|capitalize }}</td><td>{{ movimento.quantidade }}</td></tr>
+    {% else %}<tr><td colspan="4">Nenhuma movimentação registrada.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}
