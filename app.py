@@ -1,6 +1,8 @@
 import os
 import sqlite3
+import sys
 from datetime import date
+from pathlib import Path
 
 from flask import Flask, flash, redirect, render_template, request, url_for
 
@@ -20,7 +22,7 @@ def create_app(test_config=None):
     app = Flask(__name__)
     app.config.from_mapping(
         SECRET_KEY="estoque-local",
-        DATABASE=os.path.join(app.instance_path, "estoque.sqlite3"),
+        DATABASE=caminho_banco_padrao(app.instance_path),
     )
     if test_config:
         app.config.update(test_config)
@@ -160,6 +162,18 @@ def create_app(test_config=None):
         return {"hoje": date.today().isoformat()}
 
     return app
+
+
+def caminho_banco_padrao(instance_path, executavel=None, local_app_data=None):
+    if executavel is None:
+        executavel = getattr(sys, "frozen", False)
+    if executavel:
+        if local_app_data is None:
+            local_app_data = os.environ.get("LOCALAPPDATA")
+        if not local_app_data:
+            raise RuntimeError("A variável LOCALAPPDATA não está definida.")
+        return str(Path(local_app_data) / "EstoqueDeBebidas" / "estoque.sqlite3")
+    return str(Path(instance_path) / "estoque.sqlite3")
 
 
 def inteiro_form(campo, minimo, rotulo):

@@ -2,7 +2,15 @@
 
 Aplicativo local para acompanhar o estoque do almoxarifado e estimar a reposição com base nas retiradas para a lanchonete.
 
-## Como rodar no Windows
+## Como usar no Windows
+
+Para usar a versão distribuída, extraia o ZIP e dê dois cliques em `Estoque de Bebidas.exe`. O sistema abre no navegador padrão. Mantenha a janela do sistema aberta enquanto usa o app; fechar só a aba do navegador não encerra o servidor. Pressione `Ctrl+C` nessa janela para encerrar.
+
+Os dados da versão distribuída ficam em `%LOCALAPPDATA%\EstoqueDeBebidas\estoque.sqlite3` e continuam no mesmo lugar quando a pasta do programa é atualizada ou movida. No modo de desenvolvimento, o banco fica em `instance/estoque.sqlite3`.
+
+Para levar um banco existente a outro computador, encerre os dois apps antes da cópia. Copie o arquivo SQLite do computador de origem para o novo computador. Se o destino já tiver um banco, faça uma cópia de segurança dele antes de substituí-lo. Coloque o banco recebido em `%LOCALAPPDATA%\EstoqueDeBebidas\estoque.sqlite3` no destino.
+
+## Desenvolvimento
 
 Abra o terminal na pasta do projeto. Na primeira vez, crie o ambiente virtual e instale as dependências:
 
