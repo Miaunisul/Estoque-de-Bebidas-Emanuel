@@ -4,6 +4,7 @@ from datetime import date
 
 from flask import Flask, flash, redirect, render_template, request, url_for
 
+from calculation import aplicar_reposicao
 from database import (
     dia_fechado,
     get_db,
@@ -30,13 +31,7 @@ def create_app(test_config=None):
 
     @app.get("/")
     def reposicao():
-        bebidas = listar_bebidas()
-        for bebida in bebidas:
-            bebida.update(
-                estoque_seguranca=None,
-                ponto_reposicao=None,
-                status="Histórico insuficiente",
-            )
+        bebidas = [aplicar_reposicao(bebida) for bebida in listar_bebidas()]
         return render_template("reposicao.html", bebidas=bebidas)
 
     @app.get("/movimentacoes")
