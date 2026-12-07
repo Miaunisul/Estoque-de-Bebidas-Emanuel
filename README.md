@@ -10,7 +10,7 @@ Os dados da versão distribuída ficam em `%LOCALAPPDATA%\EstoqueDeBebidas\estoq
 
 Para levar um banco existente a outro computador, encerre os dois apps antes da cópia. Copie o arquivo SQLite do computador de origem para o novo computador. Se o destino já tiver um banco, faça uma cópia de segurança dele antes de substituí-lo. Coloque o banco recebido em `%LOCALAPPDATA%\EstoqueDeBebidas\estoque.sqlite3` no destino.
 
-## Desenvolvimento
+## Desenvolvimento e testes
 
 Abra o terminal na pasta do projeto. Na primeira vez, crie o ambiente virtual e instale as dependências:
 

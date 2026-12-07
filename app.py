@@ -19,7 +19,12 @@ from database import (
 
 
 def create_app(test_config=None):
-    app = Flask(__name__)
+    raiz_recursos = diretorio_recursos()
+    app = Flask(
+        __name__,
+        template_folder=str(raiz_recursos / "templates"),
+        static_folder=str(raiz_recursos / "static"),
+    )
     app.config.from_mapping(
         SECRET_KEY="estoque-local",
         DATABASE=caminho_banco_padrao(app.instance_path),
@@ -174,6 +179,18 @@ def caminho_banco_padrao(instance_path, executavel=None, local_app_data=None):
             raise RuntimeError("A variável LOCALAPPDATA não está definida.")
         return str(Path(local_app_data) / "EstoqueDeBebidas" / "estoque.sqlite3")
     return str(Path(instance_path) / "estoque.sqlite3")
+
+
+def diretorio_recursos(executavel=None, diretorio_empacotado=None):
+    if executavel is None:
+        executavel = getattr(sys, "frozen", False)
+    if executavel:
+        if diretorio_empacotado is None:
+            diretorio_empacotado = getattr(sys, "_MEIPASS", None)
+        if diretorio_empacotado is None:
+            raise RuntimeError("A pasta de arquivos do aplicativo não foi encontrada.")
+        return Path(diretorio_empacotado)
+    return Path(__file__).resolve().parent
 
 
 def inteiro_form(campo, minimo, rotulo):
