@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Estoque de bebidas{% endblock %}</title>
+</head>
+<body>
+  <header>
+    <strong>Estoque de bebidas</strong>
+    <nav aria-label="Navegação principal">
+      <a href="{{ url_for('reposicao') }}">Reposição</a>
+      <a href="{{ url_for('movimentacoes') }}">Movimentações</a>
+      <a href="{{ url_for('bebidas') }}">Bebidas</a>
+    </nav>
+  </header>
+  <main>{% block content %}{% endblock %}</main>
+</body>
+</html>
