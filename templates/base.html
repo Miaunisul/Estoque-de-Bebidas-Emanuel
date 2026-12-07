@@ -4,19 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Estoque de bebidas{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <header>
-    <strong>Estoque de bebidas</strong>
-    <nav aria-label="Navegação principal">
-      <a href="{{ url_for('reposicao') }}">Reposição</a>
-      <a href="{{ url_for('movimentacoes') }}">Movimentações</a>
-      <a href="{{ url_for('bebidas') }}">Bebidas</a>
-    </nav>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="{{ url_for('reposicao') }}">Estoque de bebidas</a>
+      <nav aria-label="Navegação principal">
+        <a class="nav-link{% if request.endpoint == 'reposicao' %} active{% endif %}" href="{{ url_for('reposicao') }}">Reposição</a>
+        <a class="nav-link{% if request.endpoint in ['movimentacoes', 'registrar_movimentacao', 'fechar_dia', 'reabrir_dia'] %} active{% endif %}" href="{{ url_for('movimentacoes') }}">Movimentações</a>
+        <a class="nav-link{% if request.endpoint in ['bebidas', 'cadastrar_bebida', 'atualizar_prazo'] %} active{% endif %}" href="{{ url_for('bebidas') }}">Bebidas</a>
+      </nav>
+    </div>
   </header>
-  <main>
+  <main class="page-shell">
     {% with mensagens = get_flashed_messages(with_categories=true) %}
-      {% for categoria, mensagem in mensagens %}<p class="mensagem {{ categoria }}" role="status">{{ mensagem }}</p>{% endfor %}
+      {% for categoria, mensagem in mensagens %}<p class="message {{ categoria }}" role="status">{{ mensagem }}</p>{% endfor %}
     {% endwith %}
     {% block content %}{% endblock %}
   </main>

@@ -1,30 +1,36 @@
-# Estoque de Bebidas
+# Estoque de bebidas
 
-Mini sistema em Python para controlar as bebidas do almoxarifado e indicar quando pedir reposição. O cálculo usa o histórico de retiradas para a lanchonete, então funciona sem acesso aos dados de vendas.
+Aplicativo local para acompanhar o estoque do almoxarifado e estimar a reposição com base nas retiradas para a lanchonete.
 
-## Funcionalidades previstas
+## Rodar no Windows
 
-- Cadastrar bebidas com saldo inicial e prazo de entrega do fornecedor.
-- Registrar entradas e retiradas para atualizar o saldo.
-- Fechar o dia para confirmar os registros. Dias conferidos sem retiradas entram como zero. Dias ainda sem conferência ficam fora do cálculo.
-- Acompanhar pedidos pendentes da lanchonete. O saldo só diminui quando a retirada acontece.
-- Exibir o estoque de segurança, o ponto de reposição e o status de cada bebida.
+Instale o Python 3.9 ou mais recente. No PowerShell, na pasta do projeto, crie um ambiente e instale o Flask:
 
-## Como funciona o cálculo
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python app.py
+```
 
-O sistema usa as saídas diárias dos últimos 90 dias e precisa de pelo menos dois dias conferidos por bebida para calcular:
+Abra <http://127.0.0.1:5000> no navegador. Para encerrar, volte ao terminal e pressione `Ctrl+C`.
 
-- **Estoque de segurança** = 1,65 × desvio-padrão das saídas diárias × √prazo de entrega.
-- **Ponto de reposição** = média das saídas diárias × prazo de entrega + estoque de segurança.
+O banco SQLite é criado automaticamente em `instance/estoque.sqlite3` na primeira execução. O app calcula o saldo inicial mais as entradas menos as retiradas.
 
-O prazo é informado em dias corridos, e os dois resultados são arredondados para cima. Quando o saldo atual chega ao ponto de reposição ou fica abaixo dele, o sistema exibe **COMPRAR**.
+## Reposição
 
-## Tecnologias previstas
+O cálculo usa as retiradas diárias dos últimos 90 dias corridos, incluindo hoje na data local do computador. Entram na amostra apenas os dias fechados desde o cadastro da bebida; um dia fechado sem retiradas vale zero. Dias abertos ficam fora do cálculo, embora suas movimentações já alterem o saldo.
 
-- **Python** para os cálculos e as regras de estoque.
-- **Streamlit** para a interface.
-- **SQLite** para guardar os registros localmente.
+Com menos de dois dias fechados, o histórico é insuficiente. Com amostra suficiente, o estoque de segurança usa `ceil(1,65 × stdev(saídas) × √prazo)` e o ponto de reposição usa `ceil(mean(saídas) × prazo + estoque de segurança)`. O desvio-padrão é amostral. O fator 1,65 corresponde a um nível de serviço aproximado sob as hipóteses do modelo, não a uma garantia.
 
-## Status
+## Backup
 
-Projeto em planejamento.
+Encerre o app com `Ctrl+C` antes de fazer o backup. Copie `instance/estoque.sqlite3` para outro local e mantenha a cópia em segurança. Não copie o banco enquanto o app estiver em execução.
+
+## Testes
+
+Com o ambiente virtual ativo, rode:
+
+```powershell
+python -m unittest discover -s tests -v
+```

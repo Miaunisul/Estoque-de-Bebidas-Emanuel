@@ -2,25 +2,31 @@
 {% block title %}Bebidas | Estoque de bebidas{% endblock %}
 {% block content %}
 <h1>Bebidas</h1>
-<form method="post" action="{{ url_for('cadastrar_bebida') }}">
-  <label>Nome <input name="nome" maxlength="100" required></label>
-  <label>Saldo inicial (unidades) <input name="saldo_inicial" type="number" min="0" step="1" required></label>
-  <label>Prazo de entrega (dias) <input name="prazo_dias" type="number" min="1" step="1" required></label>
-  <button type="submit">Cadastrar bebida</button>
-</form>
-<table>
-  <thead><tr><th>Bebida</th><th>Saldo atual</th><th>Prazo (dias)</th><th>Atualizar prazo</th></tr></thead>
-  <tbody>
-    {% for bebida in bebidas %}
-    <tr>
-      <td>{{ bebida.nome }}</td><td>{{ bebida.saldo }}</td><td>{{ bebida.prazo_dias }}</td>
-      <td><form method="post" action="{{ url_for('atualizar_prazo', bebida_id=bebida.id) }}">
+<section class="section-block" aria-labelledby="nova-bebida">
+  <h2 id="nova-bebida">Cadastrar bebida</h2>
+  <form class="form-grid beverage-form" method="post" action="{{ url_for('cadastrar_bebida') }}">
+    <label>Nome <input name="nome" maxlength="100" required></label>
+    <label>Saldo inicial (unidades) <input name="saldo_inicial" type="number" min="0" step="1" required></label>
+    <label>Prazo de entrega (dias) <input name="prazo_dias" type="number" min="1" step="1" required></label>
+    <button class="button primary" type="submit">Cadastrar</button>
+  </form>
+</section>
+<h2>Lista de bebidas</h2>
+<div class="table-scroll">
+  <table>
+    <thead><tr><th>Bebida</th><th class="numeric">Saldo atual</th><th class="numeric">Prazo (dias)</th><th>Atualizar prazo</th></tr></thead>
+    <tbody>
+      {% for bebida in bebidas %}
+      <tr>
+        <td>{{ bebida.nome }}</td><td class="numeric">{{ bebida.saldo }}</td><td class="numeric">{{ bebida.prazo_dias }}</td>
+        <td><form class="inline-form" method="post" action="{{ url_for('atualizar_prazo', bebida_id=bebida.id) }}">
         <label class="sr-only" for="prazo-{{ bebida.id }}">Novo prazo de {{ bebida.nome }}</label>
         <input id="prazo-{{ bebida.id }}" name="prazo_dias" type="number" min="1" step="1" value="{{ bebida.prazo_dias }}" required>
-        <button type="submit">Salvar</button>
+        <button class="button secondary" type="submit">Salvar</button>
       </form></td>
-    </tr>
-    {% else %}<tr><td colspan="4">Nenhuma bebida cadastrada.</td></tr>{% endfor %}
-  </tbody>
-</table>
+      </tr>
+      {% else %}<tr><td colspan="4" class="empty-state">Nenhuma bebida cadastrada.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
 {% endblock %}

@@ -1,23 +1,32 @@
 {% extends "base.html" %}
 {% block title %}Reposição | Estoque de bebidas{% endblock %}
 {% block content %}
-<h1>Reposição</h1>
-<a href="{{ url_for('movimentacoes') }}">Registrar movimentação</a>
-<table>
-  <thead>
-    <tr><th>Bebida</th><th>Saldo atual</th><th>Estoque de segurança</th><th>Ponto de reposição</th><th>Status</th></tr>
-  </thead>
-  <tbody>
-    {% for bebida in bebidas %}
-    <tr>
-      <td>{{ bebida.nome }}</td><td>{{ bebida.saldo }}</td>
-      <td>{{ bebida.estoque_seguranca if bebida.estoque_seguranca is not none else "" }}</td>
-      <td>{{ bebida.ponto_reposicao if bebida.ponto_reposicao is not none else "" }}</td>
-      <td>{{ bebida.status }}</td>
-    </tr>
-    {% else %}
-    <tr><td colspan="5">Nenhuma bebida cadastrada.</td></tr>
-    {% endfor %}
-  </tbody>
-</table>
+<div class="page-heading">
+  <h1>Reposição</h1>
+  <a class="button primary" href="{{ url_for('movimentacoes') }}">Registrar movimentação</a>
+</div>
+<div class="table-scroll">
+  <table>
+    <thead>
+      <tr><th>Bebida</th><th class="numeric">Saldo atual</th><th class="numeric">Estoque de segurança</th><th class="numeric">Ponto de reposição</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      {% for bebida in bebidas %}
+      <tr>
+        <td>{{ bebida.nome }}</td>
+        <td class="numeric">{{ bebida.saldo }}</td>
+        <td class="numeric">{{ bebida.estoque_seguranca if bebida.estoque_seguranca is not none else "" }}</td>
+        <td class="numeric">{{ bebida.ponto_reposicao if bebida.ponto_reposicao is not none else "" }}</td>
+        <td>
+          {% if bebida.status == "COMPRAR" %}<span class="status buy">COMPRAR</span>
+          {% elif bebida.status == "OK" %}<span class="status ok">OK</span>
+          {% else %}<span class="muted">Histórico insuficiente</span>{% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="empty-state">Nenhuma bebida cadastrada.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
 {% endblock %}
